@@ -1,0 +1,11 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+uploads/
+data/
+.pytest_cache/
+.vscode/
+.idea/
+*.DS_Store
+keuangan.db

@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chatbot Pencatat Pengeluaran</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --panel: #1e293b;
+            --card: #111827;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --accent: #22c55e;
+            --border: #334155;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            height: 100vh;
+            display: grid;
+            grid-template-columns: 320px 1fr;
+        }
+
+        aside {
+            background: var(--panel);
+            border-right: 1px solid var(--border);
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            overflow-y: auto;
+        }
+
+        .metric {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px;
+        }
+
+        .metric small {
+            color: var(--muted);
+            display: block;
+        }
+
+        .metric strong {
+            font-size: 1.35rem;
+            color: var(--accent);
+        }
+
+        .box {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px;
+        }
+
+        .box h3 {
+            margin: 0 0 8px;
+            font-size: 0.9rem;
+            color: var(--muted);
+        }
+
+        .row {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 0.85rem;
+            padding: 5px 0;
+            border-bottom: 1px solid #1f2937;
+        }
+
+        .row:last-child {
+            border-bottom: none;
+        }
+
+        button.danger {
+            margin-top: auto;
+            background: #7f1d1d;
+            color: #fee2e2;
+            border: 1px solid #dc2626;
+            padding: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        main {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        header {
+            padding: 14px 20px;
+            border-bottom: 1px solid var(--border);
+            background: var(--panel);
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 1.1rem;
+        }
+
+        header p {
+            margin: 4px 0 0;
+            font-size: 0.85rem;
+            color: var(--muted);
+        }
+
+        #chat {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .msg {
+            max-width: 75%;
+            padding: 12px 14px;
+            border-radius: 12px;
+            line-height: 1.45;
+            white-space: pre-wrap;
+        }
+
+        .user {
+            align-self: flex-end;
+            background: #2563eb;
+            color: #fff;
+        }
+
+        .bot {
+            align-self: flex-start;
+            background: var(--panel);
+            border: 1px solid var(--border);
+        }
+
+        form {
+            display: flex;
+            gap: 10px;
+            padding: 14px 20px;
+            border-top: 1px solid var(--border);
+            background: var(--panel);
+        }
+
+        input {
+            flex: 1;
+            padding: 12px 14px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--card);
+            color: var(--text);
+            font-size: 0.95rem;
+        }
+
+        button.send {
+            padding: 12px 18px;
+            border-radius: 10px;
+            border: none;
+            background: var(--accent);
+            color: #052e16;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        @media (max-width: 800px) {
+            body {
+                grid-template-columns: 1fr;
+            }
+
+            aside {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <aside>
+        <h2 style="margin:0;font-size:1rem;">Ringkasan Keuangan</h2>
+        <div class="metric">
+            <small>Total Pengeluaran</small>
+            <strong id="total">Rp0</strong>
+        </div>
+        <div class="box">
+            <h3>Per Kategori</h3>
+            <div id="kategori">Belum ada data</div>
+        </div>
+        <div class="box">
+            <h3>Riwayat Terakhir</h3>
+            <div id="riwayat">Belum ada data</div>
+        </div>
+        <button class="danger" id="resetBtn">Hapus Semua Data</button>
+    </aside>
+
+    <main>
+        <header>
+            <h1>Chatbot Pencatat Pengeluaran</h1>
+            <p>Contoh: "Tadi beli kopi 15rb dan nasi padang 25rb"</p>
+        </header>
+        <div id="chat">
+            <div class="msg bot">Halo! Mau catat pengeluaran apa hari ini?</div>
+        </div>
+        <form id="chatForm">
+            <input id="msgInput" type="text" placeholder="Ketik pengeluaran atau tanya total..." autocomplete="off"
+                required />
+            <button class="send" type="submit">Kirim</button>
+        </form>
+    </main>
+
+    <script>
+        const fmt = (n) => "Rp" + Number(n || 0).toLocaleString("id-ID");
+        const chatEl = document.getElementById("chat");
+        const formEl = document.getElementById("chatForm");
+        const inputEl = document.getElementById("msgInput");
+
+        function appendMsg(text, sender) {
+            const div = document.createElement("div");
+            div.className = `msg ${sender}`;
+            div.textContent = text;
+            chatEl.appendChild(div);
+            chatEl.scrollTop = chatEl.scrollHeight;
+            return div;
+        }
+
+        function renderRekap(rekap) {
+            document.getElementById("total").textContent = fmt(rekap.total);
+
+            const katEntries = Object.entries(rekap.per_kategori || {});
+            document.getElementById("kategori").innerHTML = katEntries.length
+                ? katEntries.map(([k, v]) => `<div class="row"><span>${k}</span><strong>${fmt(v)}</strong></div>`).join("")
+                : "Belum ada data";
+
+            const items = (rekap.items || []).slice(0, 10);
+            document.getElementById("riwayat").innerHTML = items.length
+                ? items.map(r => `<div class="row"><span>${r.item}</span><strong>${fmt(r.nominal)}</strong></div>`).join("")
+                : "Belum ada data";
+        }
+
+        async function loadRekap() {
+            const res = await fetch("/api/rekap");
+            if (res.ok) renderRekap(await res.json());
+        }
+
+        formEl.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const message = inputEl.value.trim();
+            if (!message) return;
+
+            appendMsg(message, "user");
+            inputEl.value = "";
+            const loading = appendMsg("Sedang mencatat...", "bot");
+
+            try {
+                const res = await fetch("/api/chat", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ message })
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.detail || "Gagal memproses pesan");
+
+                let teks = data.balasan_bot || "Siap.";
+                if (data.aksi === "CATAT" && Array.isArray(data.data) && data.data.length) {
+                    teks += "\n" + data.data.map(d => `- ${d.item} (${d.kategori}): ${fmt(d.nominal)}`).join("\n");
+                }
+                loading.textContent = teks;
+                if (data.rekap) renderRekap(data.rekap);
+            } catch (err) {
+                loading.textContent = "Error: " + err.message;
+            }
+        });
+
+        document.getElementById("resetBtn").addEventListener("click", async () => {
+            await fetch("/api/rekap", { method: "DELETE" });
+            await loadRekap();
+        });
+
+        loadRekap();
+    </script>
+</body>
+
+</html>
