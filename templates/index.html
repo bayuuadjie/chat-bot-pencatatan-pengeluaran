@@ -134,7 +134,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <!-- Left Rail: Ringkasan Keuangan -->
     <aside id="sidebar" aria-label="Ringkasan keuangan" class="fixed inset-y-0 left-0 z-30 flex h-dvh w-[min(88vw,360px)] -translate-x-full flex-col overflow-y-auto overscroll-contain border-r border-outline-variant/30 bg-surface-container-low p-gutter-lg transition-transform duration-surface-enter lg:static lg:z-auto lg:h-dvh lg:w-[360px] lg:shrink-0 lg:translate-x-0">
 
-      <div class="flex min-h-full shrink-0 flex-col justify-between gap-gutter-lg">
+      <div class="flex min-h-full shrink-0 flex-col justify-between gap-gutter-md">
         <!-- Brand / Sidebar Header -->
         <header class="flex items-center justify-between gap-gutter-md">
           <div class="flex items-center gap-gutter-md min-w-0">
@@ -182,7 +182,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <span id="category-count" class="font-mono text-mono-sm text-outline tabular-nums" data-design-text-token="mono-sm">0 kategori</span>
           </header>
 
-          <div id="category-list" class="flex flex-col gap-gutter-md">
+          <div id="category-list" class="flex flex-col gap-gutter-sm">
             <p class="font-body text-body-sm text-on-surface-variant">Memuat kategori...</p>
           </div>
         </article>
@@ -429,9 +429,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             var category = document.createElement('div');
             category.className = 'flex flex-col gap-gutter-xs';
             var row = document.createElement('div');
-            row.className = 'flex items-center justify-between gap-gutter-sm';
-            addTextElement(row, 'span', 'font-body text-body-sm text-on-surface', entry[0]);
-            addTextElement(row, 'span', 'font-mono text-mono-sm text-on-surface tabular-nums', formatRupiah(entry[1]));
+            row.className = 'flex items-center gap-gutter-sm';
+            addTextElement(row, 'span', 'max-w-[50%] truncate font-body text-body-sm text-on-surface', entry[0]);
+            addTextElement(row, 'span', 'shrink-0 font-mono text-mono-sm text-on-surface tabular-nums', formatRupiah(entry[1]));
             category.appendChild(row);
             var track = document.createElement('div');
             track.className = 'w-full h-1.5 rounded-full bg-surface-container-highest overflow-hidden';
